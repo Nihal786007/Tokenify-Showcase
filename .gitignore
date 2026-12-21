@@ -1,0 +1,17 @@
+# Documentation-only repository: deny all except intended portfolio files.
+/*
+!/.gitignore
+!/README.md
+!/ARCHITECTURE.md
+!/PROJECT_STATUS.md
+!/ROADMAP.md
+!/SECURITY.md
+!/TEST_REPORT.md
+!/CHANGELOG.md
+!/PRODUCT_BRIEF.md
+!/assets/
+/assets/*
+!/assets/doctor-desktop.png
+!/assets/patient-mobile.png
+!/assets/patient-kn.png
+!/assets/patient-hi.png
