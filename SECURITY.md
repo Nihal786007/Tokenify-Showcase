@@ -23,3 +23,9 @@ No real patient data was used in the showcase. Test evidence is synthetic and sa
 ## Responsible handling and ownership
 
 This is a documentation-only proprietary project showcase. Source, live endpoints, credentials, environment files, operational identifiers, database exports and raw evidence are intentionally excluded. Do not publish the actual app or enable public access without the owner's explicit approval. Do not include private information in a public security report; contact the founder privately through an established channel.
+
+## CP10.2 security scope
+
+The local candidate adds deny-by-default staff role checks, email-bound single-use expiring invitation codes, atomic membership changes, duplicate protection, last-owner protection and authenticated staff audits. Only owners administer staff; receptionists cannot perform consultation or session actions. No service-role credential belongs in the client.
+
+Hosted permissions and realtime access after revocation still require controlled validation. Legacy ownerless clinics deliberately block migration until ownership is authorized. No ownership transfer or automatic staff invitation emails. Production approval, full accessibility and formal security/compliance review remain pending. The frozen source package declares UNLICENSED; earlier ISC metadata was not a license grant and is no longer present in that frozen package. This showcase has no open-source license.

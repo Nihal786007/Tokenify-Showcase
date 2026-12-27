@@ -1,105 +1,110 @@
 # Tokenify
 
-**Scan. Register. Track. Your turn, without the confusion.**
+**Scan. Wait. Consult.** A smarter queue for everyday clinics.
 
-![Release candidate](https://img.shields.io/badge/Release-0.9.0_RC-087D78) ![Checkpoint](https://img.shields.io/badge/CP9-Verification_in_progress-B7791F) ![Source](https://img.shields.io/badge/Source-Proprietary-475569)
+![Version](https://img.shields.io/badge/Release-v0.11.0_RC-087D78) ![Checkpoint](https://img.shields.io/badge/CP10.2-Locally_validated-087D78) ![Pilot](https://img.shields.io/badge/Status-Pre--pilot-B7791F) ![Source](https://img.shields.io/badge/Source-Proprietary-475569)
 
-A smartphone-first clinic queue management system designed for small and medium-sized clinics in India.
+**Founder and developer:** [Nihal Arfain Ahmed](https://github.com/Nihal786007) · Mysuru, India  
+**Development update:** 27 December 2026 · **Documentation-only showcase**
 
-**Founder and developer:** Nihal Arfain Ahmed · [GitHub](https://github.com/Nihal786007)  
-**Latest development update:** 21 December 2026 · **Planned pilot:** Mysuru, Karnataka, India
+## From a clinic problem to a software system
 
-## Why Tokenify?
+I noticed a recurring problem at local clinics in Mysuru: patients waiting without a clear indication of whose turn was next, and arguments about arrival order. I wanted to explore a solution using devices people already carry instead of dedicated token hardware. Tokenify started as a small interface prototype and grew into a full-stack, multi-tenant queue management system.
 
-Waiting at a local clinic can mean crowded reception areas, uncertainty about whose turn is next, and disputes over arrival order. Paper tokens and dedicated electronic equipment can add work or cost. Tokenify explores an alternative using existing smartphones, a clinic QR code and a shared consultation queue. The goals are transparent turns, less manual coordination and accessible patient communication; clinical and commercial impact is not yet measured.
+I directed the product requirements, development iterations, validation and recovery work with AI-assisted engineering tools. The goal is not simply an attractive interface: it is a reliable, understandable system that protects clinic boundaries and maintains correct queue state even when users act at the same time.
 
-## How it works
+## The experience
 
-| Patient | Doctor |
-|---|---|
-| Scan the clinic QR code; enter the verification PIN | Sign in and select an authorized clinic |
-| Receive a unique session token; recover it in the same browser | Open a morning or evening session; add patients manually |
-| See own token, current consultation and queue progress | Call, recall, complete, mark absent, prioritize or cancel |
-| Track progress in English, Kannada or Hindi | Pause/resume, close session, review history, manage QR and PIN |
+![Synthetic local doctor queue, with identity information masked](assets/cp10-2/doctor-desktop.png)
 
-The patient portal requires no patient account. The doctor interface is currently primarily English; clinic language preferences and translation groundwork exist. Queues, sessions, numbering and permissions are isolated per clinic. The application is not a medical record system.
+| Patient | Doctor | Receptionist |
+|---|---|---|
+| Scan clinic QR and enter verification PIN; receive and track a session token | Manage consultations, priorities and sessions | Register patients and cancel waiting tokens |
+| View own token and queue progress without an account | View clinic history and rotate registration PIN | View shared live queue without clinical or administrative controls |
+| English, Kannada or Hindi | Individual authenticated clinic membership | Individual authenticated clinic membership |
 
-## Interface
+Clinic owners additionally configure their clinic, invite staff, assign roles, remove access and review staff activity. Patients without smartphones may ask staff for a token. Tokenify is not an electronic medical record or diagnostic system.
 
-The following are **local CP9 test screenshots with synthetic clinic and doctor labels**, not live clinic data or proof of hosted testing.
+## What's new in CP10.2
 
-![Doctor dashboard with current consultation and queue](assets/doctor-desktop.png)
+- Individual owner, doctor and receptionist roles, with server-enforced permissions.
+- Owner-only staff management, expiring email-bound invitation codes, role updates and revocation.
+- Shared queue operations, last-owner protection and staff accountability.
+- Retained self-service onboarding, email verification/password recovery design, local Windows launcher, patient QR/PIN workflow and multilingual patient interface.
 
-| English | Kannada | Hindi |
+![Owner staff management, synthetic local validation with identities masked](assets/cp10-2/staff-management-1366.png)
+
+| Receptionist queue | Mobile staff management | Patient — English |
 |:---:|:---:|:---:|
-| <img src="assets/patient-mobile.png" width="235" alt="Patient portal in English"> | <img src="assets/patient-kn.png" width="235" alt="Patient portal in Kannada"> | <img src="assets/patient-hi.png" width="235" alt="Patient portal in Hindi"> |
+| <img src="assets/cp10-2/receptionist-390.png" width="245" alt="Receptionist queue without consultation controls"> | <img src="assets/cp10-2/staff-management-390.png" width="245" alt="Mobile staff management"> | <img src="assets/cp10-2/patient-mobile.png" width="245" alt="Patient current token"> |
+
+[View all 12 reviewed screenshots, including onboarding and three patient languages](assets/cp10-2/README.md). All are genuine selected local/synthetic validation captures, including the hosted-mode browser harness, not evidence of a live CP10.2 deployment. Identity fields have been masked and image metadata stripped.
 
 ## Engineering architecture
 
 ```mermaid
 flowchart LR
-  P["Patient smartphone / QR"] --> W["React patient portal"]
-  D["Doctor browser"] --> V["React doctor dashboard"]
-  V --> A["Supabase Auth"]
-  A --> V
-  W -->|"Anonymous RPC; PIN and browser credential"| R["Restricted database API"]
-  V -->|"Authenticated RPC; JWT"| R
-  R -->|"Membership checks / validated commands"| T["Private PostgreSQL schema"]
-  T --> Q["Clinic-specific queue, session and audit history"]
-  T --> E["Staff-only event hints"]
-  E -->|"Realtime + fallback polling"| V
-  R -->|"Minimal snapshot; visible polling"| W
-  R -->|"Authorized snapshot"| V
+  P["Patient browser"] --> R["Restricted API"]
+  S["Owner / doctor / receptionist"] --> A["Authentication"]
+  A --> R
+  R --> M["Membership and role checks"]
+  M --> T["Private PostgreSQL"]
+  R -->|"Validated patient registration"| T
+  T --> Q["Transactional queue and sessions"]
+  T --> I["Staff invitations and audit"]
+  Q --> E["Clinic-scoped change hints"]
+  E -->|"Refetch / polling fallback"| S
+  R -->|"Minimal patient snapshot"| P
 ```
 
-**Frontend:** React, TypeScript, Vite, Tailwind CSS, Lucide React, QRCode.  
-**Local backend:** Node.js, Express, embedded PostgreSQL (shared SQL migrations).  
-**Hosted path:** Supabase PostgreSQL, Auth, restricted RPC, Realtime; Netlify hosting reported by the developer. Hosted deployment access settings and end-to-end release readiness remain under review.
+React · TypeScript · Vite · Node.js · Express · PostgreSQL · Supabase Auth, RPC and Realtime. Local and hosted configurations share database design; local test authentication is not production authentication. See [architecture](ARCHITECTURE.md) and [security](SECURITY.md).
 
-## Engineering challenges and results
+## Engineering challenges
 
-| Challenge | Approach | Evidence / limitation |
-|---|---|---|
-| Duplicate tokens under concurrency | Transactional clinic-level locking, unique constraints and server allocation | 100 concurrent local registrations; no duplicate numbers reported in retained test logs |
-| Multi-clinic security | Authenticated staff membership checks, private tables, RLS and narrowly granted RPCs | Local authorization tests; hosted bidirectional checks reported blocked |
-| Retry safety | High-entropy browser credential, hashed storage and same-session recovery; doctor request IDs and revisions | Local lost-response scenarios passed; hosted same-browser recovery reported |
-| Cross-device updates | Staff Realtime event hints plus polling; patient visible-tab polling | Hosted phone-to-phone updates reported; automatic reconnect still to be verified |
-| Offline behavior | Disable mutations on disconnected/stale data; refetch authoritative state | Local regressions and hosted offline blocking reported; interrupted hosted registration pending |
-| Persistence | Explicit consultation sessions, terminal transitions, audit history | Local restart, session/history tests; hosted synthetic records reconciled |
-| Local-to-cloud and Windows | Shared migrations; hosted/local transport separation; launcher version-check hotfix | Local regression logs and developer's Windows Node 24 confirmation |
-| Accessibility | Responsive layouts, localized patient copy and keyboard/reflow checks | EN/KN/HI manual testing reported; local automated scans, not accessibility certification |
-
-## Validation highlights
-
-| Evidence | Outcome |
+| Challenge | Engineering response |
 |---|---|
-| Retained local CP9 regression | 38/38 functional tests (14 queue, 11 database, 11 browser, 1 restart, 1 standalone) |
-| Later launcher regression | 25/25 Node/database tests |
-| Hosted configuration audit (developer-reported) | 19/19 |
-| Hosted registration batches (developer-reported) | 10 + 25 + 50; 85 successes after one retry; zero duplicates observed |
-| Hosted isolation and mobile tests (developer-reported) | Two synthetic clinics; cross-clinic reads and guarded modifications blocked, smartphone QR and cross-phone synchronization observed |
+| Token allocation under concurrency | Transactional clinic-scoped locking, unique constraints, server-side numbering |
+| Duplicate/retried requests | Browser-specific token recovery, request IDs, revision checks and authoritative refetch |
+| Tenant and role isolation | Explicit restricted API privileges, private schema, RLS and fresh membership checks |
+| Secure account lifecycle | Supabase Auth, PKCE, verified-email invitation acceptance and account-bound password setup |
+| Multi-staff operations | Role-scoped mutations, atomic invitation acceptance, last-owner guard and audit timestamps |
+| Cross-device synchronization | Realtime event hints and polling fallback; stale/offline mutation protection |
+| Windows reliability | Corrected version check, embedded database workflow and regression validation |
+| Recovery | Frozen checkpoint archives and recovery verification reported by the developer; restore testing remains a release gate for hosted operations |
 
-These are synthetic tests, not real patients, customer adoption or a measured maximum throughput. Hosted observations have not been independently rerun during this documentation update. See [TEST_REPORT.md](TEST_REPORT.md) for provenance and qualifications.
+## Validation evidence
 
-## Development timeline
+| Scope | Outcome |
+|---|---|
+| CP10.2 automated regression (Windows closure report) | **161/161 passed**, 0 failures, 0 regression skips |
+| CP10.2 consolidated results file | **16/16 categories passed** |
+| Build configurations | **4/4 passed** (local, hosted onboarding on/off, standalone) |
+| Windows BAT launcher | Passed separately per closure report; consolidated runner checked version and PostgreSQL preflight only |
+| Manual Windows staff workflow | Owner login, receptionist acceptance, shared queue, cancellation, consultation advance, promotion, revocation and owner continuity reported passed |
+| Screenshots | 34 generated per closure; 12 supplied and reviewed for showcase |
+| CP10.1 | 13/13 final validation categories and 4/4 builds reported; synthetic recovery-project authentication and smartphone checks |
+| CP9 | 38/38 retained functional tests; 25/25 later regression; hosted audit 19/19 developer-reported |
 
-| Checkpoint | Scope | Status |
-|---|---|---|
-| CP1–CP2 | Interface prototype and queue engine | Completed locally |
-| CP3–CP4 | Shared database, synchronization, authentication, clinic isolation | Local verified; hosted isolation reported |
-| CP5–CP6 | QR / PIN registration, anti-duplication, sessions and history | Implemented and locally tested |
-| CP7–CP8 | Responsive UX, patient languages, security, reliability | Implemented; local verification |
-| CP9 | Windows compatibility, cloud integration and production preparation | Final verification in progress |
-| CP10 | Controlled clinic pilot | Planned |
+These are synthetic tests, not clinical use or independently rerun results of this publication review. The hosted-mode browser suite uses a test harness; it is not a hosted CP10.2 authentication or database test. Earlier hosted batches totalled 85 successes after one retry, with no duplicate numbers observed; this does not establish maximum throughput. See [test evidence and limitations](TEST_REPORT.md).
 
-**Next:** finish hosted PIN rotation, reconnect/retry validation, production auth and database review, privacy/retention, backup/recovery and monitoring. Public access requires explicit approval. No clinical-use readiness or commercial release is claimed.
+## Development journey
 
-## Case study
+| Checkpoint | Outcome |
+|---|---|
+| CP1–CP2 | Interface and deterministic queue engine |
+| CP3–CP4 | Persistent shared queue, authentication and tenant isolation |
+| CP5–CP6 | QR / PIN, duplicate prevention, sessions and history |
+| CP7–CP8 | Responsive design, languages, security and reliability |
+| CP9 — v0.9.0 | Windows hotfix and cloud-integration release candidate |
+| CP10.1 — v0.10.0 | Self-service clinic onboarding and repaired invitation/authentication flow |
+| CP10.2 — v0.11.0 | Multi-staff role management; locally validated release candidate |
 
-Tokenify is a cloud-connected clinic queue management project inspired by local Indian clinics. It combines QR-based registration, near-real-time consultation tracking, secure multi-clinic architecture and multilingual patient access. Its development involved frontend engineering, PostgreSQL design, concurrency control, authentication, security testing and cloud deployment. Synthetic multi-clinic tests inform the next step: a controlled real-world clinic pilot, subject to release readiness.
+**Next (not started):** CP10.3 patient experience and QR workflow, only after approval. Production readiness, controlled hosted CP10.2 validation, privacy/retention review and a consented pilot remain separate gates. No clinic adoption, commercial revenue, latency SLA or clinical readiness is claimed.
 
-[Architecture](ARCHITECTURE.md) · [Status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md) · [Security](SECURITY.md) · [Tests](TEST_REPORT.md) · [Changelog](CHANGELOG.md) · [Product brief](PRODUCT_BRIEF.md)
+## Explore
+
+[Product brief](PRODUCT_BRIEF.md) · [Architecture](ARCHITECTURE.md) · [Staff permissions](STAFF_PERMISSIONS.md) · [Security](SECURITY.md) · [Testing](TEST_REPORT.md) · [Project status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 ## Ownership
 
-This portfolio contains documentation and sanitized synthetic screenshots only. © 2026 Nihal Arfain Ahmed. Tokenify is proprietary; no application source code or open-source license is included. No permission to redistribute the application is granted by this showcase.
+© 2026 Nihal Arfain Ahmed. All rights reserved. This repository contains public portfolio documentation and sanitized screenshots only. Tokenify is proprietary; application source, migrations, operational credentials, private infrastructure and raw evidence are not included. No open-source license or permission to redistribute the application is granted.

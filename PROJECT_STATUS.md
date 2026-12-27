@@ -1,33 +1,25 @@
-# Project status
-**21 December 2026 · CP9 · v0.9.0 Release Candidate**
+# Project status — 27 December 2026
 
-Cloud integration is reported working by the developer. Final verification remains in progress. The app is not approved for clinical use or public access.
+**CP10.2 · v0.11.0 · Locally validated release candidate · Pre-pilot**
 
-| Area | State |
+| Area | Evidence / state |
 |---|---|
-| Windows launcher | Hotfix completed; founder confirms Node.js 24 laptop works |
-| Queue engine/database | Retained local regression evidence |
-| Authentication, clinic separation and restricted API | Local verification; hosted synthetic checks reported passed |
-| Hosted schema/migrations, Auth and Realtime | Founder reports configured; hosted catalog audit 19/19 |
-| Hosted build and Netlify | Founder reports working; access privacy not independently verified |
-| Patient QR, registration, live updates | Local tests and founder-reported physical phone checks |
-| Patient languages | English, Kannada, Hindi tested manually by founder; staff UI primarily English |
-| Synthetic clinic data | 90 active-session records reported across two independent clinics |
-| Production readiness | Open |
-| Real clinic pilot | Planned after release gates |
+| CP9 queue, local persistence and patient UI | Local and developer-reported hosted synthetic verification |
+| CP10.1 onboarding and authentication | Validated release candidate, recovery-project tests reported |
+| CP10.2 staff roles, invitations and audit | Implemented; local Windows automated and manual verification reported |
+| Build variants | 4/4 reported passed |
+| Actual Windows launcher | Separate pass reported; existing-data upgrade not tested |
+| Hosted CP10.2 migration and staff RPCs | Not applied or verified |
+| Public application access and production approval | Not authorized |
+| Real clinic pilot | Not started |
 
-## Resume at Step 72
+## Release gates
 
-1. Rotate Clinic B's verification PIN; verify old PIN rejection and current-token persistence.
-2. Validate automatic reconnect without manual refresh.
-3. Interrupt registration connectivity and verify safe recovery without duplicate token.
-4. Review production authentication, signup, recovery and session lifecycle.
-5. Complete production database permission, RLS, RPC and publication review.
-6. Decide privacy, data retention and deletion requirements.
-7. Establish backup and recovery procedure; test restoration safely.
-8. Review deployment access, HTTPS/security headers, monitoring and abuse mitigation.
-9. Complete CP9 release assessment with reproducible evidence.
-10. Obtain explicit approval before enabling public access.
-11. Prepare controlled CP10 pilot with synthetic data first and appropriate clinic permissions.
+- Controlled hosted migration preflight, including explicit identification of legacy owners; no automatic owner promotion.
+- Hosted staff permissions, replay, concurrent acceptance, revoked staff reads/mutations and realtime behavior.
+- Controlled email and password recovery, network interruption and reconnect testing.
+- Accessibility scanning, native-language review, smartphone checks and existing-data launcher upgrade.
+- Privacy, data retention, terms, secure operations, backup/recovery and monitoring review.
+- Explicit production and pilot approval.
 
-No real patient records, customer metrics, revenue, partnerships or clinical certification are claimed.
+No real patient records, commercial traction, customer metrics or clinical certification claimed. CP10.3 is not started.

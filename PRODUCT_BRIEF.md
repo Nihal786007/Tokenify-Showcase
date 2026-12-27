@@ -10,7 +10,7 @@ In local Indian clinics, patients often cannot tell whose turn is next, and rece
 
 ## Proposed experience
 
-Patient scans a clinic-specific QR code, enters a verification PIN, receives a unique session token and monitors the current consultation. Doctor signs in, starts a session, manages upcoming tokens and completes or cancels consultations. Patients without smartphones can ask staff for a manually issued token. The patient interface supports English, Kannada and Hindi. Separate clinics have independent queues, session history, numbering and staff permissions.
+Patient scans a clinic-specific QR code, enters a verification PIN, receives a unique session token and monitors the current consultation. An owner or doctor signs in, starts a session, manages upcoming tokens and completes consultations; receptionists can register patients and cancel waiting tokens. Owners invite and manage clinic staff. Patients without smartphones can ask staff for a manually issued token. The patient interface supports English, Kannada and Hindi. Separate clinics have independent queues, session history, numbering and staff permissions.
 
 ## Engineering value
 
@@ -22,7 +22,7 @@ Clearer queue visibility, fewer avoidable arguments, less manual coordination, a
 
 ## Pilot and commercialization
 
-Initial pilot planned for Mysuru, Karnataka, after CP9 verification, approval and appropriate clinic/data safeguards. Evaluate reliability, registration friction, accessibility and staff workload before expanding. Future receptionist/multiple-doctor workflows, estimates, reporting and subscriptions are provisional. No customer, pricing, revenue, partnership or performance claims are made.
+Initial pilot planned for Mysuru, Karnataka, after controlled hosted CP10.2 validation, approval and appropriate clinic/data safeguards. Evaluate reliability, registration friction, accessibility and staff workload before expanding. Multi-staff management is locally implemented in CP10.2. Estimates, reporting and subscriptions are provisional. No customer, pricing, revenue, partnership or performance claims are made.
 
 ## University portfolio case study
 
